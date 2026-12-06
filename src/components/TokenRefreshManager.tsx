@@ -162,6 +162,10 @@ export function TokenRefreshManager() {
           console.log('[Token] On login page, skipping refresh logic');
           return response;
         }
+        // 游客（本地没有任何 auth cookie）：不刷新、不跳转，原样返回响应
+        if (!getAuthInfoFromBrowserCookie()) {
+          return response;
+    }
 
         // 克隆响应以便读取响应体
         const clonedResponse = response.clone();
