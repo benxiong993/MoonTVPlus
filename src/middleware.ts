@@ -14,6 +14,11 @@ export async function middleware(request: NextRequest) {
     return new NextResponse('Not Found', { status: 404 });
   }
 
+  // 游客可直接访问的公开路径（看片、搜索、播放相关）；管理后台仍需登录
+  if (isPublicPath(pathname)) {
+    return NextResponse.next();
+  }
+  
   // 跳过不需要认证的路径
   if (shouldSkipAuth(pathname)) {
     return NextResponse.next();
@@ -178,6 +183,51 @@ function shouldSkipAuth(pathname: string): boolean {
   ];
 
   return skipPaths.some((path) => pathname.startsWith(path));
+}
+
+// 游客可直接访问的公开路径（页面 + 看片类 API），无需登录；未列出的路径（管理后台、用户数据等）仍需登录
+const PUBLIC_PATHS = [
+  '/search',
+  '/play',
+  '/douban',
+  '/duanju',
+  '/source-search',
+  '/advanced-recommendation',
+];
+
+const PUBLIC_API_PREFIXES = [
+  '/api/search',
+  '/api/detail',
+  '/api/source-detail',
+  '/api/source-search',
+  '/api/douban',
+  '/api/douban-recommendations',
+  '/api/douban-comments',
+  '/api/tmdb',
+  '/api/tmdb-recommendations',
+  '/api/tmdb-details',
+  '/api/duanju',
+  '/api/advanced-recommendation',
+  '/api/ai-comments',
+  '/api/danmaku',
+  '/api/bangumi',
+  '/api/yuc',
+  '/api/image-proxy',
+  '/api/video-proxy',
+  '/api/proxy',
+  '/api/ad-filter',
+  '/api/source-script/play',
+  '/api/tvbox-bridge/play',
+  '/api/tvbox-bridge/probe',
+];
+
+function isPublicPath(pathname: string): boolean {
+  if (pathname === '/') {
+    return true;
+  }
+    return [...PUBLIC_PATHS, ...PUBLIC_API_PREFIXES].some(
+      (p) => pathname === p || pathname.startsWith(p + '/')
+    );
 }
 
 function isTVModePath(pathname: string): boolean {
