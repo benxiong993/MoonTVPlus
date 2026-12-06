@@ -72,6 +72,10 @@ export async function GET(request: NextRequest) {
 
   // 特殊处理 openlist 源
   if (sourceCode === 'openlist') {
+    // 游客禁止访问私人 OpenList 影库
+    if (authInfo.username === 'guest') {
+      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+    }
     try {
       const config = await getConfig();
       const openListConfig = config.OpenListConfig;
