@@ -74,7 +74,8 @@ export function getAuthInfoFromCookie(request: NextRequest): AuthInfo | null {
   const authCookie = request.cookies.get('auth');
 
   if (!authCookie) {
-    return null;
+    // 没有登录凭证时视为游客（用户名 guest），看片类接口放行，管理接口仍需站长账号
+    return { username: 'guest', role: 'user' };
   }
 
   const authInfo = parseAuthInfo(authCookie.value);
