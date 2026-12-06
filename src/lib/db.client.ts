@@ -682,7 +682,7 @@ export async function fetchWithAuth(
   // 如果是 401 且是 token 过期，尝试刷新并重试
   if (res.status === 401) {
     // 游客（本地没有任何 auth cookie）：不刷新、不跳转，原样返回响应
-    if (typeof window !=== 'undefined' && !getAuthInfoFromBrowserCookie()) {
+    if (typeof window !== 'undefined' && !getAuthInfoFromBrowserCookie()) {
       return res;
 }
 
