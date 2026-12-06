@@ -681,6 +681,11 @@ export async function fetchWithAuth(
 
   // 如果是 401 且是 token 过期，尝试刷新并重试
   if (res.status === 401) {
+    // 游客（本地没有任何 auth cookie）：不刷新、不跳转，原样返回响应
+    if (typeof window !=== 'undefined' && !getAuthInfoFromBrowserCookie()) {
+      return res;
+}
+
     const text = await res.clone().text();
 
     // 只有当响应体包含 "Unauthorized" 或 "Refresh token expired" 或 "Access token expired" 时才处理
@@ -792,6 +797,10 @@ export function generateStorageKey(source: string, id: string): string {
 async function getAllPlayRecordsRaw(): Promise<Record<string, PlayRecord>> {
   // 服务器端渲染阶段直接返回空，交由客户端 useEffect 再行请求
   if (typeof window === 'undefined') {
+    return {};
+  }
+  // 游客：没有账号，直接返回空，不请求需要登录的接口
+  if (!getAuthInfoFromBrowserCookie()?.username) {
     return {};
   }
 
@@ -1269,10 +1278,16 @@ export async function getSearchHistory(): Promise<string[]> {
   if (typeof window === 'undefined') {
     return [];
   }
+    // 游客：没有账号，直接返回空
+  if (!getAuthInfoFromBrowserCookie()?.username) {
+    return [];
+  }
 
   // 特殊源（/under）上下文：只读本机特殊源历史，与普通入口双向隔离
   if (isSpecialSourceContext()) {
     return getSpecialSearchHistoryLocal();
+
+    
   }
 
   // 数据库存储模式：使用混合缓存策略（包括 redis 和 upstash）
@@ -1529,6 +1544,10 @@ const MIN_BACKGROUND_FETCH_INTERVAL = 3000; // 3秒内不重复后台请求
 async function getAllFavoritesRaw(): Promise<Record<string, Favorite>> {
   // 服务器端渲染阶段直接返回空
   if (typeof window === 'undefined') {
+    return {};
+  }
+  // 游客：没有账号，直接返回空，不请求需要登录的接口
+  if (!getAuthInfoFromBrowserCookie()?.username) {
     return {};
   }
 
