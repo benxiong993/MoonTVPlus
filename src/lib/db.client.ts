@@ -1285,9 +1285,7 @@ export async function getSearchHistory(): Promise<string[]> {
 
   // 特殊源（/under）上下文：只读本机特殊源历史，与普通入口双向隔离
   if (isSpecialSourceContext()) {
-    return getSpecialSearchHistoryLocal();
-
-    
+    return getSpecialSearchHistoryLocal();    
   }
 
   // 数据库存储模式：使用混合缓存策略（包括 redis 和 upstash）
