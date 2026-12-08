@@ -2971,6 +2971,7 @@ export const UserMenu: React.FC = () => {
 
   const currentUsername = authInfo?.username || 'default';
   const currentRole = authInfo?.role || 'user';
+  const isGuest = !authInfo;
   const currentRoleText = getRoleText(currentRole);
   const shouldShowRoleBadge = currentRole !== 'user';
   const avatarText = currentUsername.trim().charAt(0).toUpperCase() || 'D';
@@ -2983,6 +2984,7 @@ export const UserMenu: React.FC = () => {
       : 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-300';
 
   const handleOpenProfileCenter = () => {
+    if (isGuest) return;
     setIsOpen(false);
     setIsProfileCenterOpen(true);
   };
@@ -3038,6 +3040,7 @@ export const UserMenu: React.FC = () => {
         {/* 菜单项 */}
         <div className='py-1'>
           {/* 通知按钮 */}
+          {!isGuest && (
           <button
             onClick={() => {
               setIsOpen(false);
@@ -3053,8 +3056,10 @@ export const UserMenu: React.FC = () => {
               </span>
             )}
           </button>
+      )}
 
           {/* 我的收藏按钮 */}
+          {!isGuest && (
           <button
             onClick={() => {
               setIsOpen(false);
@@ -3065,8 +3070,10 @@ export const UserMenu: React.FC = () => {
             <Star className='w-4 h-4 text-gray-500 dark:text-gray-400' />
             <span className='font-medium'>我的收藏</span>
           </button>
+      )}
 
           {/* 设置按钮 */}
+          {!isGuest && (
           <button
             onClick={handleSettings}
             className='w-full px-3 py-2 text-left flex items-center gap-2.5 text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors text-sm'
@@ -3074,6 +3081,7 @@ export const UserMenu: React.FC = () => {
             <Settings className='w-4 h-4 text-gray-500 dark:text-gray-400' />
             <span className='font-medium'>设置</span>
           </button>
+      )}
 
           {/* 管理面板按钮 */}
           {showAdminPanel && (
@@ -3101,6 +3109,7 @@ export const UserMenu: React.FC = () => {
           )}
 
           {/* 电视访问按钮 */}
+          {!isGuest && (
           <button
             onClick={handleSubscribe}
             className='w-full px-3 py-2 text-left flex items-center gap-2.5 text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors text-sm'
@@ -3108,8 +3117,10 @@ export const UserMenu: React.FC = () => {
             <Monitor className='w-4 h-4 text-gray-500 dark:text-gray-400' />
             <span className='font-medium'>电视访问</span>
           </button>
+      )}
 
           {/* 生态应用按钮 */}
+          {!isGuest && (
           <button
             onClick={() => {
               setIsOpen(false);
@@ -3120,11 +3131,13 @@ export const UserMenu: React.FC = () => {
             <Package className='w-4 h-4 text-gray-500 dark:text-gray-400' />
             <span className='font-medium'>生态应用</span>
           </button>
+      )}
 
           {/* 分割线 */}
           <div className='my-1 border-t border-gray-200 dark:border-gray-700'></div>
 
           {/* 登出按钮 */}
+          {!isGuest && (
           <button
             onClick={handleLogout}
             className='w-full px-3 py-2 text-left flex items-center gap-2.5 text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/20 transition-colors text-sm'
@@ -3132,6 +3145,7 @@ export const UserMenu: React.FC = () => {
             <LogOut className='w-4 h-4' />
             <span className='font-medium'>登出</span>
           </button>
+      )}
 
           {/* 分割线 */}
           <div className='my-1 border-t border-gray-200 dark:border-gray-700'></div>
@@ -6308,8 +6322,8 @@ export const UserMenu: React.FC = () => {
         showRoleBadge={shouldShowRoleBadge}
         avatarText={avatarText}
         roleBadgeClassName={roleBadgeClassName}
-        showDeviceManagement={storageType !== 'localstorage'}
-        showChangePassword={showChangePassword}
+        showDeviceManagement={storageType !== 'localstorage' && !isGuest}
+        showChangePassword={showChangePassword && !isGuest}
         onOpenEmailSettings={() => {
           setIsProfileCenterOpen(false);
           setIsEmailSettingsOpen(true);
